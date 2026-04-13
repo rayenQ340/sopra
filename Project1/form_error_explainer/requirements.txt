@@ -1,0 +1,6 @@
+flask>=3.0
+groq>=0.9
+pypdf>=4.0
+sentence-transformers>=3.0
+faiss-cpu>=1.8
+numpy>=1.26

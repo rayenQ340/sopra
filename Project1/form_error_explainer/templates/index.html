@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Form Error Explainer</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+
+<style>
+/* KEEP YOUR ORIGINAL STYLE (unchanged) */
+:root {
+  --bg:#0d0f14; --surface:#13161e; --surface2:#1b1f2b;
+  --border:#272b38; --accent:#5b6ef5; --accent2:#9b59f7;
+  --green:#3de8a0; --red:#f55b5b; --yellow:#f5c84a;
+  --text:#e8eaf2; --muted:#6b7194;
+  --font-head:'Syne',sans-serif; --font-mono:'DM Mono',monospace;
+  --radius:12px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font-head);
+  display:flex;
+  justify-content:center;
+}
+
+.container{
+  width:100%;
+  max-width:780px;
+  padding:48px 24px;
+}
+
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:28px;
+  margin-bottom:20px;
+}
+
+.hidden{display:none;}
+
+input{
+  width:100%;
+  padding:12px;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  color:var(--text);
+  border-radius:8px;
+  margin-bottom:10px;
+}
+
+.btn{
+  background:var(--accent);
+  border:none;
+  padding:12px 20px;
+  color:white;
+  cursor:pointer;
+  border-radius:8px;
+}
+
+.section-label{
+  font-size:12px;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin:15px 0;
+}
+
+/* RESULTS */
+.result-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  margin-bottom:16px;
+}
+
+.result-header{
+  padding:12px;
+  background:var(--surface2);
+  border-bottom:1px solid var(--border);
+}
+
+.result-body{
+  padding:16px;
+  font-family:var(--font-mono);
+  white-space:pre-wrap;
+}
+
+/* CHAT UI */
+/* ── CHAT IMPROVED ── */
+#chatBox{
+  height:320px;
+  overflow-y:auto;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:16px;
+  margin-bottom:12px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+/* Message bubbles */
+.chat-msg{
+  max-width:85%;
+  padding:10px 14px;
+  border-radius:12px;
+  font-size:13px;
+  line-height:1.6;
+  white-space:pre-wrap;
+  word-break:break-word;
+}
+
+/* User bubble (right) */
+.chat-user{
+  align-self:flex-end;
+  background:var(--accent);
+  color:white;
+  border-bottom-right-radius:4px;
+}
+
+/* AI bubble (left) */
+.chat-ai{
+  align-self:flex-start;
+  background:#1f2330;
+  color:#d4d8f0;
+  border-bottom-left-radius:4px;
+  border:1px solid var(--border);
+}
+
+/* Input row */
+.chat-input-row{
+  display:flex;
+  gap:10px;
+}
+
+#chatInput{
+  flex:1;
+}
+
+/* Scrollbar */
+#chatBox::-webkit-scrollbar{
+  width:6px;
+}
+#chatBox::-webkit-scrollbar-thumb{
+  background:var(--border);
+  border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>Form Error Explainer</h1>
+<p style="color:var(--muted);margin-bottom:30px;">
+Upload PDF → JSON → then chat with AI about errors
+</p>
+
+<!-- SETUP -->
+<div class="card">
+  <div class="section-label">Setup</div>
+
+  <input type="password" id="apiKey" placeholder="Groq API Key"/>
+  <input type="file" id="pdfInput"/>
+
+  <button class="btn" id="initBtn" onclick="initRAG()">Build Knowledge Base</button>
+
+  <div id="initStatus"></div>
+</div>
+
+<!-- EXPLAIN -->
+<div class="card hidden" id="explainCard">
+  <div class="section-label">Explain Errors</div>
+
+  <input type="file" id="jsonInput"/>
+
+  <button class="btn" id="explainBtn" onclick="explainErrors()">Explain</button>
+
+  <div id="results"></div>
+</div>
+
+<!-- CHAT (NEW CLEAN SECTION) -->
+<div class="card hidden" id="chatCard">
+  <div class="section-label">Chat with AI</div>
+
+  <div id="chatBox"></div>
+
+  <div class="chat-input-row">
+    <input type="text" id="chatInput" placeholder="Ask about an error (ex: error_1)"/>
+    <button class="btn" onclick="sendMessage()">Send</button>
+  </div>
+</div>
+
+</div>
+
+<script>
+
+/* INIT */
+async function initRAG(){
+  const apiKey=document.getElementById('apiKey').value.trim();
+  const pdf=document.getElementById('pdfInput').files[0];
+
+  if(!apiKey||!pdf){
+    alert("Missing API key or PDF");
+    return;
+  }
+
+  const fd=new FormData();
+  fd.append('api_key',apiKey);
+  fd.append('pdf',pdf);
+
+  document.getElementById('initStatus').innerText="Building...";
+
+  const res=await fetch('/init',{method:'POST',body:fd});
+  const data=await res.json();
+
+  if(data.ok){
+    document.getElementById('initStatus').innerText="Ready!";
+    document.getElementById('explainCard').classList.remove('hidden');
+  }else{
+    document.getElementById('initStatus').innerText=data.error;
+  }
+}
+
+/* EXPLAIN */
+async function explainErrors(){
+  const file=document.getElementById('jsonInput').files[0];
+  if(!file){
+    alert("Upload JSON");
+    return;
+  }
+
+  const fd=new FormData();
+  fd.append('json_file',file);
+
+  const res=await fetch('/explain',{method:'POST',body:fd});
+  const data=await res.json();
+
+  const container=document.getElementById('results');
+  container.innerHTML="";
+
+  if(data.ok){
+    container.innerHTML='<div class="section-label">Results</div>';
+
+    data.results.forEach(r=>{
+      container.innerHTML+=`
+        <div class="result-card">
+          <div class="result-header">${r.id}</div>
+          <div class="result-body">${r.explanation}</div>
+        </div>
+      `;
+    });
+
+    // SHOW CHAT
+    document.getElementById('chatCard').classList.remove('hidden');
+
+  }else{
+    container.innerHTML=data.error;
+  }
+}
+
+/* CHAT */
+async function sendMessage(){
+  const input=document.getElementById('chatInput');
+  const msg=input.value.trim();
+  if(!msg) return;
+
+  const box=document.getElementById('chatBox');
+
+  box.innerHTML+=`<div class="chat-msg chat-user"><b>You:</b> ${msg}</div>`;
+  input.value="";
+
+  const res=await fetch('/chat',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({message:msg})
+  });
+
+  const data=await res.json();
+
+  if(data.ok){
+    box.innerHTML+=`<div class="chat-msg chat-ai"><b>AI:</b> ${data.reply}</div>`;
+  }else{
+    box.innerHTML+=`<div style="color:red">${data.error}</div>`;
+  }
+
+  box.scrollTop=box.scrollHeight;
+}
+
+</script>
+
+</body>
+</html>

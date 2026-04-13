@@ -1,0 +1,37 @@
+
+Champs obligatoires — zones à renseigner impérativement
+
+OBLIGATOIRE
+Numéro de zone (N° ZONE)
+Chaque fiche doit avoir un numéro de zone unique. Manquant = rejet total de la fiche.
+zone: "1.009"
+
+OBLIGATOIRE
+Identification débiteur (zones 1.011–1.037)
+Nom 1.011-1.012, Rue 1.013, Code postal 1.014, Commune 1.015, Numéro d'entreprise BCE 1.005, Numéro national 1.037 sont obligatoires. Les zones 1.027 à 1.036 sont accessoires.
+
+OBLIGATOIRE
+Identification bénéficiaire (zones 2.013–2.018)
+Nom 2.013, Prénom 2.114, Rue 2.015, N° postal 2.016, Commune 2.017, Pays 2.018 doivent tous être renseignés.
+
+OBLIGATOIRE
+N° d'identification bénéficiaire (zone 5)
+Au moins une des valeurs suivantes est requise : N° national/Numéro Bis 2.011, ou date de naissance 2.012 + lieu de naissance 2.105, ou NIF 2.109.
+
+OBLIGATOIRE
+Dates d'entrée/sortie (zones 2.055 / 2.056)
+Date d'entrée 2.055 et date de sortie 2.056 obligatoires. Format attendu : date valide.
+
+OBLIGATOIRE
+Rémunérations section 6a (zone 2.060)
+Le montant des rémunérations 2.060 est obligatoire. Un montant nul (0) doit être explicitement déclaré.
+
+**Champs obligatoires** — les zones sans lesquelles la fiche est rejetée : identification débiteur (1.011–1.037), bénéficiaire (2.013–2.018), au moins un identifiant en zone 5, les dates d'entrée/sortie, et le montant de rémunération 2.060.
+
+**Formats & valeurs** — les codes attendus pour les avantages en nature (A à Z), les heures en centièmes, les codes pourboires, marin, frontalier, etc.
+
+**Règles conditionnelles** — les champs liés entre eux : montant avantage + code nature sont un couple obligatoire, les sections HORECA 17 et 18 sont mutuellement exclusives, les sous-sections de l'article 19 dépendent de l'année réelle des prestations.
+
+**Erreurs fréquentes** — les pièges classiques : heures en minutes au lieu de centièmes, sections barrées encore remplies (prime pouvoir d'achat, COVID 2022), double déclaration des revenus étudiants, alignement gauche du code avantage oublié.
+
+**Tags XML/JSON** — les 3 nouveaux tags 2025 (en rouge dans le document), les 3 tags supprimés à ne plus inclure, et la table de correspondance zones numérotées ↔ noms de balises.
